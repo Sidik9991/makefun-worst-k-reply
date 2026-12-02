@@ -103,7 +103,14 @@ console.log(`winner: ${winner.title} ${score(winner)}/30`);
 // ---- Gate validation (never exits non-zero on a content warning) ----
 let line = winner.text;
 if (line.includes("\n")) line = line.split("\n").join(" ");
-if (line.length > 280) line = line.slice(0, 280);
+if (line.length > 280) {
+  // Shrink to fit: cut at the last word boundary under the limit so the
+  // entry never ends mid-word; fall back to a hard cut only if no
+  // boundary exists, then re-validate below before exiting 0.
+  const cut = line.slice(0, 280);
+  const lastSpace = cut.lastIndexOf(" ");
+  line = lastSpace > 0 ? cut.slice(0, lastSpace) : cut;
+}
 if (line.trim().length === 0) line = "k"; // degenerate fallback, still valid
 line = line.trim();
 
